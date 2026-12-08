@@ -23,12 +23,67 @@ Execute the C Program for the desired output.
 ## C program that receives a message from message queue and display them
 
 
+ #include <stdio.h>
+ #include <sys/ipc.h>
+ #include <sys/msg.h>
+
+struct message {
+    long type;
+    char text[100];
+};
+
+int main() {
+    key_t key = ftok(".", 'a');
+    int msgid = msgget(key, 0666 | IPC_CREAT);
+    struct message msg;
+    
+    printf("Waiting for message...\n");
+    msgrcv(msgid, &msg, sizeof(msg.text), 1, 0);
+    printf("Received: %s\n", msg.text);
+    
+    return 0;
+}
+
+nano sender.c
+
+ #include <stdio.h>
+ #include <sys/ipc.h>
+ #include <sys/msg.h>
+ #include <string.h>
+
+struct message {
+    long type;
+    char text[100];
+};
+
+int main() {
+    key_t key = ftok(".", 'a');
+    int msgid = msgget(key, 0666 | IPC_CREAT);
+    struct message msg;
+    
+    msg.type = 1;
+    strcpy(msg.text, "Hello Thaarakeshwar");
+    
+    msgsnd(msgid, &msg, sizeof(msg.text), 0);
+    printf("Sent: %s\n", msg.text);
+    
+    return 0;
+}
+gcc receiver.c -o receiver
+
+./receiver
+
+gcc sender.c -o sender
+
+./sender
 
 
 
 ## OUTPUT
 
+<img width="3444" height="1088" alt="Gemini_Generated_Image_pdk3jdpdk3jdpdk3 (1)" src="https://github.com/user-attachments/assets/3c4426d2-ce11-45df-b57f-b6daa1383957" />
 
+<img width="2512" height="1397" alt="Gemini_Generated_Image_pdk3jdpdk3jdpdk3" src="https://github.com/user-attachments/assets/c58b5258-ebc2-4051-8ff0-c82a535c9258" />
 
 
 # RESULT:
